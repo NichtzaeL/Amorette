@@ -66,9 +66,7 @@ AMORETTE/
 │   │   └── Food.java
 │   │
 │   ├── database/
-│   │   └── DBConnection.java
-│   │
-│   ├── dao/
+│   │   ├── DBConnection.java
 │   │   ├── MenuDAO.java
 │   │   └── OrderDAO.java
 │   │
@@ -80,15 +78,13 @@ AMORETTE/
 │   ├── service/
 │   │   └── CafeService.java
 │   │
-│   ├── worker/
-│   │   └── OrderQueueWorker.java
-│   │
 │   └── Main.java
 │
 ├── database/
 │   └── amorette.sql
 │
-└── README.md
+├── README.md
+└── .gitignore
 ```
 
 ---
