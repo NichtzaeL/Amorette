@@ -1,8 +1,11 @@
-package database;
+package view;
 
 import model.*;
-import java.sql.*;
-import java.util.*;
+import model.MenuItem;
+import service.CafeService;
+import javax.swing.*;
+import javax.swing.table.DefaultTableModel;
+import java.awt.*;
 
 public class MenuDAO {
     private DBConnection dbConnection;

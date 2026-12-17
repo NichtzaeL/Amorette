@@ -3,6 +3,7 @@ package view;
 import model.*;
 import service.CafeService;
 import javax.swing.*;
+import java.awt.*;
 import javax.swing.table.DefaultTableModel;
 
 public class MenuPanel extends JPanel {
@@ -24,14 +25,13 @@ public class MenuPanel extends JPanel {
     public MenuPanel(CafeService service) {
         this.service = service;
 
-        setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
+        setLayout(new BorderLayout(10, 10));
         setBackground(Theme.CREAM);
         setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
 
         JLabel title = new JLabel("Kelola Menu");
         title.setFont(Theme.TITLE);
         title.setForeground(Theme.DARK_BROWN);
-        title.setAlignmentX(LEFT_ALIGNMENT);
 
         tableModel = new DefaultTableModel(
                 new Object[]{"ID", "Nama", "Kategori", "Harga", "Porsi / Ukuran", "Tersedia"}, 0) {
@@ -66,7 +66,6 @@ public class MenuPanel extends JPanel {
 
         JScrollPane scrollPane = new JScrollPane(menuTable);
         scrollPane.getViewport().setBackground(Theme.WHITE);
-        scrollPane.setAlignmentX(LEFT_ALIGNMENT);
 
         addButton = new JButton("Tambah");
         editButton = new JButton("Ubah");
@@ -79,16 +78,15 @@ public class MenuPanel extends JPanel {
         editButton.addActionListener(e -> editMenu());
         deleteButton.addActionListener(e -> deleteMenu());
 
-        JPanel buttonPanel = new JPanel();
-        buttonPanel.setLayout(new BoxLayout(buttonPanel, BoxLayout.X_AXIS));
+        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
         buttonPanel.setBackground(Theme.CREAM);
         buttonPanel.add(addButton);
-        buttonPanel.add(Box.createHorizontalStrut(10));
         buttonPanel.add(editButton);
-        buttonPanel.add(Box.createHorizontalStrut(10));
         buttonPanel.add(deleteButton);
-        buttonPanel.setAlignmentX(LEFT_ALIGNMENT);
-        buttonPanel.setMaximumSize(buttonPanel.getPreferredSize());
+
+        add(title, BorderLayout.NORTH);
+        add(scrollPane, BorderLayout.CENTER);
+        add(buttonPanel, BorderLayout.SOUTH);
 
         add(title);
         add(Box.createVerticalStrut(10));
@@ -244,13 +242,17 @@ public class MenuPanel extends JPanel {
             availableBox.setSelected(existing.isAvailable());
         }
 
-        Object[] form = {
-                "Nama:", nameField,
-                "Kategori:", categoryBox,
-                "Harga (angka):", priceField,
-                "Porsi / Ukuran:", detailField,
-                availableBox
-        };
+        JPanel form = new JPanel(new GridLayout(0, 2, 8, 8));
+        form.add(new JLabel("Nama:"));
+        form.add(nameField);
+        form.add(new JLabel("Kategori:"));
+        form.add(categoryBox);
+        form.add(new JLabel("Harga (angka):"));
+        form.add(priceField);
+        form.add(new JLabel("Porsi / Ukuran:"));
+        form.add(detailField);
+        form.add(new JLabel("Ketersediaan:"));
+        form.add(availableBox);
 
         String dialogTitle = (existing == null) ? "Tambah Menu" : "Ubah Menu";
         int result = JOptionPane.showConfirmDialog(this, form, dialogTitle,
