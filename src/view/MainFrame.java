@@ -1,10 +1,22 @@
 package view;
 
 import service.CafeService;
-import javax.swing.*;
-import java.awt.*;
+import java.awt.BorderLayout;
+import java.awt.CardLayout;
+import java.awt.Dimension;
+import java.awt.GridLayout;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
+import javax.swing.BorderFactory;
+import javax.swing.JButton;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.SwingConstants;
+
 
 public class MainFrame extends JFrame {
+
     private CardLayout cardLayout;
     private JPanel contentPanel;
     private MenuPanel menuPanel;
@@ -12,73 +24,87 @@ public class MainFrame extends JFrame {
     private QueuePanel queuePanel;
     private CafeService service;
 
-    private static final String CARD_MENU = "MENU";
-    private static final String CARD_ORDER = "ORDER";
-    private static final String CARD_QUEUE = "QUEUE";
-
     public MainFrame() {
-        service = new CafeService();
-
-        setTitle("Amorette Cafe");
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setSize(1000, 650);
+        setTitle("AMORETTE - Coffee Shop Management System");
+        setSize(1050, 650);
+        setMinimumSize(new Dimension(900, 550));
         setLocationRelativeTo(null);
-        setLayout(new BorderLayout());
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
-        JPanel navPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 10));
-        navPanel.setBackground(Theme.MOCHA);
-
-        JLabel brand = new JLabel("Amorette");
-        brand.setFont(Theme.TITLE);
-        brand.setForeground(Theme.WHITE);
-        brand.setBorder(BorderFactory.createEmptyBorder(0, 5, 0, 20));
-
-        navPanel.add(brand);
-        navPanel.add(createNavButton("Menu", this::showMenu));
-        navPanel.add(createNavButton("Pesan", this::showOrders));
-        navPanel.add(createNavButton("Antrean", this::showQueue));
-        add(navPanel, BorderLayout.NORTH);
-
+        service = new CafeService();
         menuPanel = new MenuPanel(service);
         orderPanel = new OrderPanel(service);
         queuePanel = new QueuePanel(service);
 
+        // ----- Area konten dengan CardLayout -----
         cardLayout = new CardLayout();
         contentPanel = new JPanel(cardLayout);
-        contentPanel.add(menuPanel, CARD_MENU);
-        contentPanel.add(orderPanel, CARD_ORDER);
-        contentPanel.add(queuePanel, CARD_QUEUE);
+        contentPanel.add(menuPanel, "MENU");
+        contentPanel.add(orderPanel, "ORDER");
+        contentPanel.add(queuePanel, "QUEUE");
+
+        // ----- Sidebar -----
+        JPanel sidebar = new JPanel(new BorderLayout());
+        sidebar.setBackground(Theme.DARK_BROWN);
+        sidebar.setPreferredSize(new Dimension(200, 0));
+
+        JLabel logo = new JLabel("<html><center>AMORETTE<br><small>cozy coffee &amp; bites</small></center></html>",
+                SwingConstants.CENTER);
+        logo.setFont(Theme.TITLE);
+        logo.setForeground(Theme.CREAM);
+        logo.setBorder(BorderFactory.createEmptyBorder(25, 10, 25, 10));
+        sidebar.add(logo, BorderLayout.NORTH);
+
+        JButton menuButton = new JButton("Kelola Menu");
+        JButton orderButton = new JButton("Buat Pesanan");
+        JButton queueButton = new JButton("Antrean & Riwayat");
+        Theme.styleButton(menuButton);
+        Theme.styleButton(orderButton);
+        Theme.styleButton(queueButton);
+        menuButton.addActionListener(e -> showMenu());
+        orderButton.addActionListener(e -> showOrders());
+        queueButton.addActionListener(e -> showQueue());
+
+        JPanel navigation = new JPanel(new GridLayout(3, 1, 0, 10));
+        navigation.setBackground(Theme.DARK_BROWN);
+        navigation.setBorder(BorderFactory.createEmptyBorder(0, 15, 0, 15));
+        navigation.add(menuButton);
+        navigation.add(orderButton);
+        navigation.add(queueButton);
+
+        JPanel navigationWrapper = new JPanel(new BorderLayout());
+        navigationWrapper.setBackground(Theme.DARK_BROWN);
+        navigationWrapper.add(navigation, BorderLayout.NORTH);
+        sidebar.add(navigationWrapper, BorderLayout.CENTER);
+
+        setLayout(new BorderLayout());
+        add(sidebar, BorderLayout.WEST);
         add(contentPanel, BorderLayout.CENTER);
+
+        // Thread antrean dihentikan saat jendela ditutup
+        addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosing(WindowEvent e) {
+                queuePanel.stopAutoRefresh();
+            }
+        });
+
+        queuePanel.startAutoRefresh();
+        showMenu();
     }
 
     public void showMenu() {
-        queuePanel.stopAutoRefresh();
         menuPanel.loadMenu();
-        cardLayout.show(contentPanel, CARD_MENU);
+        cardLayout.show(contentPanel, "MENU");
     }
 
     public void showOrders() {
-        queuePanel.stopAutoRefresh();
-        orderPanel.loadMenu();
-        cardLayout.show(contentPanel, CARD_ORDER);
+        orderPanel.loadMenu(); // agar menu baru langsung muncul
+        cardLayout.show(contentPanel, "ORDER");
     }
 
     public void showQueue() {
         queuePanel.loadHistory();
-        queuePanel.startAutoRefresh();
-        cardLayout.show(contentPanel, CARD_QUEUE);
-    }
-
-    private JButton createNavButton(String text, Runnable action) {
-        JButton button = new JButton(text);
-        button.setFont(Theme.NORMAL);
-        button.setBackground(Theme.DUSTY_ROSE);
-        button.setForeground(Theme.DARK_BROWN);
-        button.setFocusPainted(false);
-        button.setOpaque(true);
-        button.setBorderPainted(false);
-        button.setBorder(BorderFactory.createEmptyBorder(8, 20, 8, 20));
-        button.addActionListener(e -> action.run());
-        return button;
+        cardLayout.show(contentPanel, "QUEUE");
     }
 }

@@ -1,20 +1,22 @@
 package view;
 
-import model.Order;
+import model.*;
 import service.CafeService;
 import java.util.List;
 import javax.swing.SwingUtilities;
 
 public class QueueRefresher implements Runnable {
-    private static final int INTERVAL_MS = 5000;
+
+    private static final int INTERVAL_MS = 5000; // 5 detik
 
     private QueuePanel queuePanel;
     private CafeService service;
-    private volatile boolean running = true;
+    private volatile boolean running;
 
     public QueueRefresher(QueuePanel queuePanel, CafeService service) {
         this.queuePanel = queuePanel;
         this.service = service;
+        this.running = true;
     }
 
     @Override
@@ -24,14 +26,14 @@ public class QueueRefresher implements Runnable {
                 List<Order> orders = service.getActiveOrders();
                 SwingUtilities.invokeLater(() -> queuePanel.updateQueueTable(orders));
             } catch (RuntimeException e) {
-                System.err.println("Auto-refresh antrean gagal: " + e.getMessage());
+                // Database sedang bermasalah, coba lagi pada putaran berikutnya
+                System.out.println("Gagal memuat antrean: " + e.getMessage());
             }
 
             try {
                 Thread.sleep(INTERVAL_MS);
             } catch (InterruptedException e) {
                 running = false;
-                Thread.currentThread().interrupt();
             }
         }
     }

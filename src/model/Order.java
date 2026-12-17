@@ -47,6 +47,18 @@ public class Order {
         }
     }
 
+    public String getItemSummary() {
+        String text = "";
+        for (int i = 0; i < details.size(); i++) {
+            OrderDetail d = details.get(i);
+            if (i > 0) {
+                text += ", ";
+            }
+            text += d.getMenuItem().displayInfo() + " x" + d.getQuantity();
+        }
+        return text;
+    }
+
     public double getTotal() {
         return total;
     }

@@ -3,15 +3,17 @@ package service;
 import database.MenuDAO;
 import database.OrderDAO;
 import model.*;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
 
 public class CafeService {
+
     private MenuDAO menuDAO;
     private OrderDAO orderDAO;
 
     public CafeService() {
-        this.menuDAO = new MenuDAO();
-        this.orderDAO = new OrderDAO();
+        menuDAO = new MenuDAO();
+        orderDAO = new OrderDAO();
     }
 
     public List<MenuItem> getMenu() {
@@ -35,24 +37,21 @@ public class CafeService {
     }
 
     public void saveOrder(Order order) {
-        if (order.getDetails().isEmpty()) {
-            throw new IllegalArgumentException("Pesanan masih kosong.");
-        }
-        order.calculateTotal();
+        order.setStatus("Menunggu");
         orderDAO.saveOrder(order);
     }
 
     public List<Order> getActiveOrders() {
-        List<Order> result = new ArrayList<>();
-        result.addAll(orderDAO.getOrdersByStatus(Order.MENUNGGU));
-        result.addAll(orderDAO.getOrdersByStatus(Order.DIPROSES));
-        result.addAll(orderDAO.getOrdersByStatus(Order.SIAP));
-        result.sort(Comparator.comparingInt(Order::getId));
-        return result;
+        List<Order> list = new ArrayList<>();
+        list.addAll(orderDAO.getOrdersByStatus("Menunggu"));
+        list.addAll(orderDAO.getOrdersByStatus("Diproses"));
+        list.addAll(orderDAO.getOrdersByStatus("Siap"));
+        list.sort((a, b) -> a.getId() - b.getId());
+        return list;
     }
 
     public List<Order> getOrderHistory() {
-        return orderDAO.getOrdersByStatus(Order.SELESAI);
+        return orderDAO.getOrdersByStatus("Selesai");
     }
 
     public void updateOrderStatus(int id, String status) {
