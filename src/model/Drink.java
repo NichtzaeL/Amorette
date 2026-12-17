@@ -1,17 +1,29 @@
 package model;
 
 public class Drink extends MenuItem {
-    public Drink(int id, String name, double price,
-                boolean isAvailable) {
-        super(id, name, "Drink", price, isAvailable);
+    private String size;
+
+    public Drink(int id, String name, double price, boolean isAvailable, String size) {
+        super(id, name, price, isAvailable);
+        this.size = size;
     }
 
-    public Drink(String name, double price) {
-        super(0, name, "Drink", price, true);
+    public String getSize() {
+        return size;
+    }
+
+    @Override
+    public double calculatePrice() {
+        return price;
+    }
+
+    @Override
+    public String getCategory() {
+        return "Drink";
     }
 
     @Override
     public String displayInfo() {
-        return "[DRINK] " + getName() + " - Rp" + getPrice();
+        return "Drink: " + name + " (" + size + ") - Rp " + String.format("%,.0f", price);
     }
 }

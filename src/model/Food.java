@@ -1,17 +1,29 @@
 package model;
 
 public class Food extends MenuItem {
-    public Food(int id, String name, double price,
-                boolean isAvailable) {
-        super(id, name, "Food", price, isAvailable);
+    private String portion;
+
+    public Food(int id, String name, double price, boolean isAvailable, String portion) {
+        super(id, name, price, isAvailable);
+        this.portion = portion;
     }
 
-    public Food(String name, double price) {
-        super(0, name, "Food", price, true);
+    public String getPortion() {
+        return portion;
+    }
+
+    @Override
+    public double calculatePrice() {
+        return price;
+    }
+
+    @Override
+    public String getCategory() {
+        return "Food";
     }
 
     @Override
     public String displayInfo() {
-        return "[FOOD] " + getName() + " - Rp" + getPrice();
+        return "Food: " + name + " (" + portion + ") - Rp " + String.format("%,.0f", price);
     }
 }

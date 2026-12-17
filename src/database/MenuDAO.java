@@ -1,116 +1,112 @@
 package database;
 
-import model.MenuItem;
-import model.Drink;
-import model.Food;
-
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.util.ArrayList;
-import java.util.List;
+import model.*;
+import java.sql.*;
+import java.util.*;
 
 public class MenuDAO {
+    private DBConnection dbConnection;
+
+    public MenuDAO() {
+        this.dbConnection = new DBConnection();
+    }
+
     public List<MenuItem> getAllMenu() {
+        List<MenuItem> list = new ArrayList<>();
+        String sql = "SELECT id, name, category, price, detail, is_available FROM menu ORDER BY id";
 
-        List<MenuItem> menuList = new ArrayList<>();
-
-        String sql = "SELECT * FROM menu_items";
-
-        try (Connection conn = DBConnection.getConnection();
-            PreparedStatement stmt = conn.prepareStatement(sql);
-            ResultSet rs = stmt.executeQuery()) {
+        try (Connection conn = dbConnection.getConnection();
+            Statement st = conn.createStatement();
+            ResultSet rs = st.executeQuery(sql)) {
 
             while (rs.next()) {
-
                 int id = rs.getInt("id");
                 String name = rs.getString("name");
                 String category = rs.getString("category");
                 double price = rs.getDouble("price");
-                boolean isAvailable = rs.getBoolean("is_available");
+                String detail = rs.getString("detail");
+                boolean available = rs.getBoolean("is_available");
 
-                MenuItem item;
-
-                if (category.equalsIgnoreCase("Drink")) {
-                    item = new Drink(id, name, price, isAvailable);
+                if ("Drink".equalsIgnoreCase(category)) {
+                    list.add(new Drink(id, name, price, available, detail));
                 } else {
-                    item = new Food(id, name, price, isAvailable);
+                    list.add(new Food(id, name, price, available, detail));
                 }
-
-                menuList.add(item);
             }
-
         } catch (SQLException e) {
-            System.out.println("Failed to retrieve menu data.");
-            e.printStackTrace();
+            throw new RuntimeException("Gagal mengambil data menu: " + e.getMessage(), e);
         }
-
-        return menuList;
+        return list;
     }
 
-    public boolean addMenu(MenuItem item) {
+    public void addMenu(MenuItem item) {
+        String sql = "INSERT INTO menu (name, category, price, detail, is_available) VALUES (?, ?, ?, ?, ?)";
 
-        String sql = "INSERT INTO menu_items "
-                   + "(name, category, price, is_available) "
-                   + "VALUES (?, ?, ?, ?)";
+        try (Connection conn = dbConnection.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql)) {
 
-        try (Connection conn = DBConnection.getConnection();
-            PreparedStatement stmt = conn.prepareStatement(sql)) {
-
-            stmt.setString(1, item.getName());
-            stmt.setString(2, item.getCategory());
-            stmt.setDouble(3, item.getPrice());
-            stmt.setBoolean(4, item.isAvailable());
-
-            return stmt.executeUpdate() > 0;
-
+            ps.setString(1, item.getName());
+            ps.setString(2, item.getCategory());
+            ps.setDouble(3, item.getPrice());
+            ps.setString(4, getDetail(item));
+            ps.setBoolean(5, item.isAvailable());
+            ps.executeUpdate();
         } catch (SQLException e) {
-            System.out.println("Failed to add menu item.");
-            e.printStackTrace();
+            throw new RuntimeException("Gagal menambah menu: " + e.getMessage(), e);
         }
-
-        return false;
     }
 
-    public boolean deleteMenu(int id) {
+    public void updateMenu(MenuItem item) {
+        String sql = "UPDATE menu SET name = ?, category = ?, price = ?, detail = ?, is_available = ? WHERE id = ?";
 
-        String sql = "DELETE FROM menu_items WHERE id = ?";
+        try (Connection conn = dbConnection.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql)) {
 
-        try (Connection conn = DBConnection.getConnection();
-            PreparedStatement stmt = conn.prepareStatement(sql)) {
-
-            stmt.setInt(1, id);
-
-            return stmt.executeUpdate() > 0;
-
+            ps.setString(1, item.getName());
+            ps.setString(2, item.getCategory());
+            ps.setDouble(3, item.getPrice());
+            ps.setString(4, getDetail(item));
+            ps.setBoolean(5, item.isAvailable());
+            ps.setInt(6, item.getId());
+            ps.executeUpdate();
         } catch (SQLException e) {
-            System.out.println("Failed to delete menu item.");
-            e.printStackTrace();
+            throw new RuntimeException("Gagal mengubah menu: " + e.getMessage(), e);
         }
-
-        return false;
     }
 
-    public boolean updateAvailability(int id, boolean isAvailable) {
+    public void deleteMenu(int id) {
+        String sql = "DELETE FROM menu WHERE id = ?";
 
-        String sql = "UPDATE menu_items "
-                   + "SET is_available = ? "
-                   + "WHERE id = ?";
+        try (Connection conn = dbConnection.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql)) {
 
-        try (Connection conn = DBConnection.getConnection();
-            PreparedStatement stmt = conn.prepareStatement(sql)) {
-
-            stmt.setBoolean(1, isAvailable);
-            stmt.setInt(2, id);
-
-            return stmt.executeUpdate() > 0;
-
+            ps.setInt(1, id);
+            ps.executeUpdate();
         } catch (SQLException e) {
-            System.out.println("Failed to update menu availability.");
-            e.printStackTrace();
+            throw new RuntimeException("Gagal menghapus menu: " + e.getMessage(), e);
         }
+    }
 
-        return false;
+    public void updateAvailability(int id, boolean available) {
+        String sql = "UPDATE menu SET is_available = ? WHERE id = ?";
+
+        try (Connection conn = dbConnection.getConnection();
+            PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setBoolean(1, available);
+            ps.setInt(2, id);
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            throw new RuntimeException("Gagal mengubah ketersediaan: " + e.getMessage(), e);
+        }
+    }
+
+    private String getDetail(MenuItem item) {
+        if (item instanceof Food) {
+            return ((Food) item).getPortion();
+        } else if (item instanceof Drink) {
+            return ((Drink) item).getSize();
+        }
+        return "";
     }
 }

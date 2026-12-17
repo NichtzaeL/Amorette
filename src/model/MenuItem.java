@@ -1,17 +1,14 @@
 package model;
 
 public abstract class MenuItem {
-    private int id;
-    private String name;
-    private String category;
-    private double price;
-    private boolean isAvailable;
+    protected int id;
+    protected String name;
+    protected double price;
+    protected boolean isAvailable;
 
-    public MenuItem(int id, String name, String category,
-                    double price, boolean isAvailable) {
+    public MenuItem(int id, String name, double price, boolean isAvailable) {
         this.id = id;
         this.name = name;
-        this.category = category;
         this.price = price;
         this.isAvailable = isAvailable;
     }
@@ -24,10 +21,6 @@ public abstract class MenuItem {
         return name;
     }
 
-    public String getCategory() {
-        return category;
-    }
-
     public double getPrice() {
         return price;
     }
@@ -36,9 +29,14 @@ public abstract class MenuItem {
         return isAvailable;
     }
 
-    public void setAvailable(boolean available) {
-        this.isAvailable = available;
+    public void setAvailable(boolean isAvailable) {
+        this.isAvailable = isAvailable;
     }
+
+    // Method abstract: tidak ada isinya di sini, wajib diisi oleh Food dan Drink.
+    public abstract double calculatePrice();
+
+    public abstract String getCategory();
 
     public abstract String displayInfo();
 }
