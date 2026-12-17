@@ -1,6 +1,7 @@
 package view;
 
 import model.*;
+import model.MenuItem;
 import service.CafeService;
 import javax.swing.*;
 import java.awt.*;
@@ -87,12 +88,6 @@ public class MenuPanel extends JPanel {
         add(title, BorderLayout.NORTH);
         add(scrollPane, BorderLayout.CENTER);
         add(buttonPanel, BorderLayout.SOUTH);
-
-        add(title);
-        add(Box.createVerticalStrut(10));
-        add(scrollPane);
-        add(Box.createVerticalStrut(10));
-        add(buttonPanel);
 
         loadMenu();
     }
